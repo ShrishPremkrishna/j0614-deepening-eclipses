@@ -27,7 +27,7 @@ We found no earlier report of the change, the timing cycle or the third star. Th
 pip install -r requirements.txt      # Python 3.12
 TECTONIC=/path/to/tectonic ./run.sh  # about 8 minutes on 8 cores
 ```
-Check the download with `sha256sum -c SHA256SUMS`. This rebuilds every number, figure and the PDF from the tables in `data/`. It does not redo two earlier steps: the star-model fits, which are shipped as finished results (`./run.sh fits` redoes them; see `starmodels/README.md`), and the making of the tables from archive files, which `DATA.md` describes. `./run.sh paper` redoes only the numbers, figures and PDF. [DATA.md](DATA.md) says where each table comes from and how to fetch the originals. Sampling uses fixed seeds: two builds from clean copies gave identical numbers. Other package versions can change the last digit.
+Check the download with `sha256sum -c SHA256SUMS`. This rebuilds every number, figure and the PDF from the tables in `data/`. It does not redo two earlier steps: the star-model fits, which are shipped as finished results (`./run.sh fits` redoes them and overwrites `starmodels/roche_direct.log`; see `starmodels/README.md`), and the making of the tables from archive files, which `DATA.md` describes. `./run.sh paper` redoes only the numbers, figures and PDF; it needs one full `./run.sh` first, because some intermediate files are not shipped. [DATA.md](DATA.md) says where each table comes from and how to fetch the originals. Sampling uses fixed seeds: two builds from clean copies gave identical numbers. Other package versions can change the last digit.
 
 | Folder | Contents |
 |---|---|

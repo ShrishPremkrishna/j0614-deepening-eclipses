@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild every number, table, figure and the PDF from data/.
 #   ./run.sh          everything (about 8 minutes on 8 cores)
-#   ./run.sh paper    only the last steps: numbers, figures, PDF
+#   ./run.sh paper    only the last steps: numbers, figures, PDF (after one full run)
 #   ./run.sh fits     redo the star-model fits themselves (about 6 minutes; needs phoebe and PYE = a Python with ellc 1.9.1), then run ./run.sh
 #   ./run.sh deep     first redo the test on artificial stars and the model curves; needs PYE = a Python with ellc 1.9.1
 # A rebuild gives the same results/numbers.json; compare it with the shipped one (git diff). SOURCE_DATE_EPOCH fixes the date in the PDF.
