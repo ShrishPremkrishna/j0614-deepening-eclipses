@@ -59,7 +59,7 @@ def main():
         s["ratio"], s["ratio_e"] = s["D"]/s["D_today"], s["err"]/s["D_today"]; b = (r[:, 0] >= lo) & (r[:, 0] < hi) & ((np.abs(r[:, 1]) < .035) | ((np.abs(r[:, 1]) > .1) & (np.abs(r[:, 1]) < .4))); f = r[b, 2]; rng = np.random.default_rng(0); D = []
         for _ in range(20000): g = rng.permutation(f); D.append(1-g[:s["n_core"]].mean()/g[s["n_core"]:].mean())
         s["perm_p"] = float(np.mean(np.array(D) >= s["D"])); cs = []
-        for k in {c for d in res.values() for c in d["comp"]}:
+        for k in sorted({c for d in res.values() for c in d["comp"]}):
             z = rows(lambda d: d["comp"].get(k, {})); z = score(z, lo, hi) if len(z) else None
             if z and z["n_core"] >= .6*s["n_core"]: cs.append(z["D"])
         s.update(n_controls=len(cs), control_sd=np.std(cs) if len(cs) > 2 else np.nan, control_ge=float(np.mean(np.array(cs) >= s["D"])) if cs else np.nan); out[n] = s; print(n, {a: round(float(v), 3) for a, v in s.items()})

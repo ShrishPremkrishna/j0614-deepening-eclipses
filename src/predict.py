@@ -11,8 +11,8 @@ def track(t, n=500):
         for q in c: p = q if "dyn" in m else q[:5]; l = J(p); r.append(A@rng.multivariate_normal(l[:2], COV*T[m]["scale"])+delay(t, *p))
         o[m] = np.array(r)
     return o
-z = np.load(OUT+"/timing_points.npz"); u = [i for i in range(4)]; B = np.c_[np.ones(len(z["t"])), (z["t"]-1500)/1000, *[(z["lab"] == i)*1. for i in u]]*np.sqrt(z["w"])[:, None]; Bp = np.vstack([B, np.c_[np.zeros((4, 2)), np.eye(4)/120]]); PI = np.linalg.pinv(Bp); COV = np.linalg.inv(Bp.T@Bp)[:2, :2]
-def LINFIT(p): return PI@np.r_[(z["y"]-delay(z["t"], *p))*np.sqrt(z["w"]), np.zeros(4)]
+z = np.load(OUT+"/timing_points.npz"); u = [i for i in range(5)]; B = np.c_[np.ones(len(z["t"])), (z["t"]-1500)/1000, *[(z["lab"] == i)*1. for i in u]]*np.sqrt(z["w"])[:, None]; Bp = np.vstack([B, np.c_[np.zeros((5, 2)), np.eye(5)/120]]); PI = np.linalg.pinv(Bp); COV = np.linalg.inv(Bp.T@Bp)[:2, :2]
+def LINFIT(p): return PI@np.r_[(z["y"]-delay(z["t"], *p))*np.sqrt(z["w"]), np.zeros(5)]
 o = track(tt); A = np.vstack(list(o.values()))
 # 10 s floor below: the unexplained scatter of single eclipses
 oc, sd = A.mean(0), np.hypot(A.std(0), 10.); bjd = tt+oc/86400+2457000

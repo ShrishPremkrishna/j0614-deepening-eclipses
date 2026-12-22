@@ -2,10 +2,10 @@
 import timing as TM; from common import *; from scipy.optimize import least_squares; from multiprocessing import Pool
 class J2(TM.Joint):
     def __init__(s, season=None, quad=False):
-        z = np.load(OUT+"/timing_points.npz"); s.t, s.y, s.w, s.lab = z["t"], z["y"], z["w"], z["lab"]; x = (s.t-1500)/1000; c = [np.ones(len(x)), x]+([x*x] if quad else [])+[(s.lab == i)*1. for i in range(4)]; pr = [0]*(3 if quad else 2)+[1/120.]*4
+        z = np.load(OUT+"/timing_points.npz"); s.t, s.y, s.w, s.lab = z["t"], z["y"], z["w"], z["lab"]; x = (s.t-1500)/1000; c = [np.ones(len(x)), x]+([x*x] if quad else [])+[(s.lab == i)*1. for i in range(5)]; pr = [0]*(3 if quad else 2)+[1/120.]*5
         if season:
             sea = np.floor(year(s.t)-.55)
-            for i in range(4):
+            for i in range(5):
                 for y in np.unique(sea[s.lab == i]): c.append(((s.lab == i) & (sea == y))*1.); pr.append(1/season)
         s.B = np.array(c).T*np.sqrt(s.w)[:, None]; k = np.array(pr) > 0; P = np.diag(pr)[k]; s.Bp = np.vstack([s.B, P]); s.Q = np.linalg.qr(s.Bp)[0]; s.yp = np.r_[s.y*np.sqrt(s.w), np.zeros(k.sum())]
 CASES = {"straight clock": {}, "curved clock": dict(quad=True), "clock error per season": dict(season=60.)}

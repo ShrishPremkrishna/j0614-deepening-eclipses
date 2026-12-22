@@ -1,5 +1,6 @@
 __pycache__/
 raw/
+gaia/gaia_controls/
 results/logs/
 results/*.npz
 results/*.npy

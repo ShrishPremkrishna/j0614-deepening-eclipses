@@ -36,13 +36,13 @@ def survey(n, tau):
         w = np.abs(r) < 4*sg
     kk = np.arange(1, k+1); an = 2*np.pi*np.outer(ph, kk); dF = -(np.c_[-np.sin(an)*kk, np.cos(an)*kk]@c[1:])*2*np.pi/P0*a*z/86400; W = (dF/sg)**2; V = r*dF/sg**2
     b = np.floor(t/2).astype(int); ub, i = np.unique(b[w], return_inverse=True); SW = np.bincount(i, W[w]); ST = np.bincount(i, (W*t)[w])/SW; return ST, np.bincount(i, V[w])/SW+tau(ST), SW, np.sum((r/sg)[w]**2)/w.sum(), int(w.sum())
-NAMES = ("ASAS3", "KELT", "SNV", "SNg"); IDX = {"circ": [0, 1, 4], "ecc": [0, 1, 2, 3, 4], "circ+dyn": [0, 1, 4, 5, 6]}
+NAMES = ("ASAS3", "KELT", "KELTw", "SNV", "SNg"); IDX = {"circ": [0, 1, 4], "ecc": [0, 1, 2, 3, 4], "circ+dyn": [0, 1, 4, 5, 6]}
 class Joint:
     def __init__(s, T, ecl, only=None, linear=True):
         s.sv = {n: survey(n, T) for n in NAMES}; t, y, w, lab = [ecl[:, 2]], [ecl[:, 3]], [1/(ecl[:, 4]**2+np.where(ecl[:, 1] == 0, s.floor(ecl, 0), s.floor(ecl, 1))**2)], [np.full(len(ecl), -1)]
         for i, n in enumerate(NAMES): q = s.sv[n]; t.append(q[0]); y.append(q[1]); w.append(q[2]/max(q[3], 1)); lab.append(np.full(len(q[0]), i))
         s.t, s.y, s.w, s.lab = map(np.concatenate, (t, y, w, lab)); k = np.ones(len(s.t), bool) if only is None else np.isin(s.lab, only); s.t, s.y, s.w, s.lab = s.t[k], s.y[k], s.w[k], s.lab[k]
-        s.use = [i for i in range(4) if (s.lab == i).any() and (s.lab == -1).any()]; z = (s.t-1500)/1000; c = [np.ones(len(z)), z]+([] if linear else [z*z])+[(s.lab == i)*1. for i in s.use]; s.B = np.array(c).T*np.sqrt(s.w)[:, None]; pr = np.zeros((len(s.use), s.B.shape[1]))
+        s.use = [i for i in range(len(NAMES)) if (s.lab == i).any() and (s.lab == -1).any()]; z = (s.t-1500)/1000; c = [np.ones(len(z)), z]+([] if linear else [z*z])+[(s.lab == i)*1. for i in s.use]; s.B = np.array(c).T*np.sqrt(s.w)[:, None]; pr = np.zeros((len(s.use), s.B.shape[1]))
         for j in range(len(s.use)): pr[j, -len(s.use)+j] = 1/120.     # clock offsets are free within 120 s
         s.Bp = np.vstack([s.B, pr]); s.Q = np.linalg.qr(s.Bp)[0]; s.yp = np.r_[s.y*np.sqrt(s.w), np.zeros(len(s.use))]
     @staticmethod
@@ -92,9 +92,9 @@ if __name__ == "__main__":
     R["mix"] = dict(P2=np.percentile(mix[:, 0], [2.5, 16, 50, 84, 97.5]), A=np.percentile(mix[:, 1], [2.5, 16, 50, 84, 97.5]), fm=np.percentile(fm, [2.5, 16, 50, 84, 97.5]), e=np.percentile(e, [2.5, 16, 50, 84, 97.5]))
     # each data set alone, at the joint period: phase and size; and how special that period is to it
     per = np.exp(np.linspace(np.log(40), np.log(900), 1500)); P2 = R["mix"]["P2"][2]; R["alone"] = {}; pg = {"P": per}
-    for i, n in ((0, "ASAS-3"), (1, "KELT"), (2, "ASAS-SN V"), (3, "ASAS-SN g"), (-1, "TESS")):
+    for i, n in ((0, "ASAS-3"), (1, "KELT east"), (2, "KELT west"), (3, "ASAS-SN V"), (4, "ASAS-SN g"), (-1, "TESS")):
         q = Joint(tau, ecl, only=[i]); w = np.sqrt(q.w); B = np.c_[np.ones(len(w)), q.t-q.t.mean()]*w[:, None]
         def drop(P): A = np.c_[B, np.sin(2*np.pi*q.t/P)*w, np.cos(2*np.pi*q.t/P)*w]; c = np.linalg.lstsq(A, q.y*w, rcond=None)[0]; C = np.linalg.pinv(A.T@A); return np.sum((q.y*w-A@c)**2), c, C
         b0 = np.sum((q.y*w-B@np.linalg.lstsq(B, q.y*w, rcond=None)[0])**2); c2, c, C = drop(P2); a = np.hypot(c[2], c[3]); ea = np.sqrt((c[2]**2*C[2, 2]+c[3]**2*C[3, 3])/a**2); ep = np.degrees(np.sqrt((c[3]**2*C[2, 2]+c[2]**2*C[3, 3])/a**4)); ds = np.array([b0-drop(P)[0] for P in per]); far = np.abs(np.log(per/P2)) > .06; pg[n] = ds
-        R["alone"][n] = dict(amp=a, amp_e=ea, phase=np.degrees(np.arctan2(c[3], c[2])), phase_e=ep, dchi2=b0-c2, best_other=ds[far].max(), share=np.mean(ds[far] >= b0-c2)); print(n, {k: round(float(v), 3) for k, v in R["alone"][n].items()})
+        R["alone"][n] = dict(amp=a, amp_e=ea, phase=np.degrees(np.arctan2(c[3], c[2])), phase_e=ep, dchi2=b0-c2, best_P=float(per[ds.argmax()]), best_other=ds[far].max(), share=np.mean(ds[far] >= b0-c2)); print(n, {k: round(float(v), 3) for k, v in R["alone"][n].items()})
     np.savez(OUT+"/periodograms.npz", **pg); put("timing", R); print({k: np.round(v, 4).tolist() for k, v in R["mix"].items()}, "none", R["chi2_none"], R["chi2_none_quad"], R["chi2_circ_quad"])

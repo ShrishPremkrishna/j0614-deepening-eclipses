@@ -9,4 +9,6 @@
 
 **The rule was changed after the files were opened.** The scoring program demanded 85% coverage of each eclipse. Three of every 18 exposures were flagged, so no eclipse passed. We lowered the limit to 80%, tried it on older sectors first, and only then measured. Five main and four secondary eclipses were usable.
 
-**What it shows.** The eclipses were still deepening. It does not confirm the timing cycle or the third star. The size of the depth miss is similar to the differences between apertures.
+**What it shows.** Little. The depth is consistent with continued deepening. But the star read 4% too faint between eclipses in this sector, for a reason we do not know, and that alone could make an eclipse look 4% deeper. The test says nothing about the timing cycle or the third star.
+
+**What it cannot show.** The order of events, forecast first and data second, rests on our own account. Nothing public proves it.

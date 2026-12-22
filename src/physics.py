@@ -17,7 +17,7 @@ Lx, i25, gn, rate = S["L"][j]-e[:, 0], S["i87"][j]-e[:, 1], gain[j]/e[:, 2], rng
 R["L"], R["i25"], R["gain"], R["rate_obs"], R["i25_raw"], R["L_raw"] = q95(Lx), q95(i25), q95(gn), q95(rate), [S["i87"].min(), S["i87"].max()], [S["L"].min(), S["L"].max()]; R["n_sol"] = len(S); R["branches"] = {n: dict(L=q95(Lx[br == k]), i=q95(i25[br == k]), rate=q95(rate[br == k])) for k, n in enumerate(("PHOEBE, as fitted", "PHOEBE, corrected", "ellc, as fitted", "ellc, corrected"))}
 R["gain_raw"] = [gain.min(), gain.max()]; R["dlog"] = [dlog.min(), dlog.max()]
 # ceilings of the main eclipse in the TESS band
-C = np.array([D["depth1"][D["name"] == n].max() for n in S["name"]]); now = dep["tess_depth_s87"]*dep["tess"][3]["scale"]; R["ceiling"] = [C.min(), np.median(C), C.max()]; R["depth_now"] = now; R["room"] = [C.min()/now-1, np.median(C)/now-1, C.max()/now-1]
+C = np.array([D["depth1"][D["name"] == n].max() for n in S["name"]]); now = dep["tess_depth_s87"]*(1+sl*1.93); R["ceiling"] = [C.min(), np.median(C), C.max()]; R["depth_now"] = now; R["room"] = [C.min()/now-1, np.median(C)/now-1, C.max()/now-1]
 # (B) ----------------------------------------------------------------
 M = table("mist_ms.csv"); ms = np.unique(M["mass"]); lr = {m: M["log_r"][M["mass"] == m] for m in ms}; lt = {m: M["log_teff"][M["mass"] == m] for m in ms}
 def m_of(rho, te):
